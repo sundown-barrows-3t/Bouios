@@ -1,0 +1,35 @@
+name: remove-archived-branches
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/remove-archived-branches.yml']
+permissions:
+  contents: write
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete each branch only if its tip is the archived one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          while read -r b sha; do
+            [ -n "$b" ] || continue
+            cur=$(gh api "repos/$REPO/git/ref/heads/$b" --jq .object.sha 2>/dev/null || true)
+            if [ -z "$cur" ]; then echo "GONE $b"; continue; fi
+            if [ "$cur" != "$sha" ]; then echo "KEPT $b tip $cur is not the archived $sha"; continue; fi
+            if gh api -X DELETE "repos/$REPO/git/refs/heads/$b"; then echo "DELETED $b $sha"; else echo "FAILED $b"; fi
+          done <<'LIST'
+          claude/admin-tax-changes-builds-l9n7as 6097c60f37ddce3c8c2fd190a5b0d4cc7f61157e
+          claude/bouios-memory-verification-izb8ca fd819cdfcf22d89ea3ed91a213cde028432659c6
+          claude/hello-70s1h4 7ca914096d1e5b44e3c3320d5bda6deabd465afe
+          claude/load-bouios-gf3meh b2598ca27ba4d8b10dba8eaeeb7a0259313a29e1
+          claude/mcp-bash-access-issues-f8na6m 0da9b0979bf93e7bfc16af811d51241bf85ccfc2
+          claude/memory-gateway-publish-lvzu20 0efc0c8e953085e8539414bce1ab85a463c4a312
+          claude/memory-load-licence-bug-ob0c4r 6814e8ab16eb0b56d1d99a973d3a9c5d7a0e22bd
+          claude/multi-repo-cf-deploy-failures-qh4i5c 0da9b0979bf93e7bfc16af811d51241bf85ccfc2
+          claude/sark-bouios-updates-618znt a282dfda2b886b8225b6aebd34cf36297f49409f
+          LIST
