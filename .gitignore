@@ -1,1 +1,3 @@
 .mcp.json
+# Also a node_modules SYMLINK (a worktree links the main checkout's): "node_modules/" matches only a folder, so git add -A committed the link (travel 9b52cae1, 2 Dec 2026).
+node_modules
